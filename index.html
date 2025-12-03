@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Issue Management | Nike Product Integrity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Barlow', sans-serif;
+    background: #f5f5f5;
+    color: #111;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background: #111;
+    color: #fff;
+    padding: 20px;
+    flex-shrink: 0;
+}
+
+.logo { margin-bottom: 30px; }
+.logo h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.logo p { font-size: 11px; color: #757575; margin-top: 4px; }
+
+.nav-section { margin-bottom: 24px; }
+.nav-label { font-size: 10px; color: #757575; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    transition: all 0.15s;
+}
+
+.nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-btn.active { background: rgba(255,255,255,0.15); color: #fff; border-left: 3px solid #fa5400; }
+.nav-btn span.icon { margin-right: 10px; }
+.nav-btn span.badge { margin-left: auto; background: #fa5400; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+
+/* Main */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    background: #fff;
+    padding: 16px 24px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+
+.header-actions { display: flex; gap: 10px; }
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: #f5f5f5;
+    padding: 8px 14px;
+    border-radius: 6px;
+    gap: 8px;
+}
+
+.search-box input { border: none; background: none; font-size: 14px; width: 200px; outline: none; }
+
+.btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-primary { background: #111; color: #fff; }
+.btn-primary:hover { background: #333; }
+.btn-secondary { background: #e5e5e5; color: #111; }
+
+.content { flex: 1; padding: 24px; overflow-y: auto; }
+
+/* Stats */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.stat-card .label { font-size: 12px; color: #757575; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-card .value { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 700; margin-top: 4px; }
+.stat-card .change { font-size: 12px; margin-top: 4px; }
+.stat-card .change.up { color: #d32f2f; }
+.stat-card .change.down { color: #388e3c; }
+
+/* Card */
+.card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+}
+
+.card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
+
+.card-body { padding: 20px; }
+
+/* Process Steps */
+.process-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.process-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+
+.process-step::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 60%;
+    width: 80%;
+    height: 2px;
+    background: #e5e5e5;
+}
+
+.process-step:last-child::after { display: none; }
+
+.step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.step-num.s1 { background: #fff3e0; color: #e65100; border: 2px solid #ff9800; }
+.step-num.s2 { background: #fff3e0; color: #e65100; border: 2px solid #ff9800; }
+.step-num.s3 { background: #e3f2fd; color: #1565c0; border: 2px solid #2196f3; }
+.step-num.s4 { background: #f3e5f5; color: #7b1fa2; border: 2px solid #9c27b0; }
+.step-num.s5 { background: #e8f5e9; color: #2e7d32; border: 2px solid #4caf50; }
+
+.step-label { font-size: 11px; color: #757575; text-transform: uppercase; }
+.step-count { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 12px 16px; font-size: 11px; color: #757575; text-transform: uppercase; background: #f9f9f9; border-bottom: 1px solid #e5e5e5; }
+td { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+tr:hover { background: #fafafa; }
+
+.issue-id { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: #fa5400; }
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge.apparel { background: #e3f2fd; color: #1565c0; }
+.badge.footwear { background: #fce4ec; color: #c2185b; }
+.badge.critical { background: #ffebee; color: #d32f2f; }
+.badge.high { background: #fff3e0; color: #f57c00; }
+.badge.medium { background: #fffde7; color: #f9a825; }
+.badge.low { background: #e8f5e9; color: #388e3c; }
+.badge.validation { background: #e8eaf6; color: #3949ab; }
+.badge.action-plan { background: #fff3e0; color: #e65100; }
+.badge.rca { background: #e3f2fd; color: #1565c0; }
+.badge.comms { background: #f3e5f5; color: #7b1fa2; }
+.badge.monitoring { background: #e8f5e9; color: #2e7d32; }
+
+.owner { display: flex; align-items: center; gap: 8px; }
+.avatar { width: 28px; height: 28px; background: #e5e5e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 8px 14px; border: none; background: none; font-family: inherit; font-size: 13px; font-weight: 600; color: #757575; cursor: pointer; border-radius: 4px; }
+.tab:hover { background: #f0f0f0; color: #111; }
+.tab.active { background: #111; color: #fff; }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Alert */
+.alert {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.alert.danger { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+.alert .btn { margin-left: auto; padding: 8px 14px; font-size: 13px; }
+.alert .btn-danger { background: #d32f2f; color: #fff; }
+
+/* CAPA Items */
+.capa-card {
+    background: #f9f9f9;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.capa-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.capa-id { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: #fa5400; }
+.capa-title { font-weight: 600; margin-bottom: 8px; }
+.capa-meta { font-size: 12px; color: #757575; margin-bottom: 10px; display: flex; gap: 20px; }
+.capa-progress { height: 6px; background: #e5e5e5; border-radius: 3px; overflow: hidden; }
+.capa-progress-bar { height: 100%; background: #388e3c; }
+.capa-footer { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; }
+
+/* Timeline */
+.timeline { padding-left: 20px; position: relative; }
+.timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #e5e5e5; }
+.timeline-item { position: relative; padding-bottom: 16px; padding-left: 20px; }
+.timeline-item::before { content: ''; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; background: #ccc; border-radius: 50%; }
+.timeline-item.danger::before { background: #d32f2f; }
+.timeline-item.success::before { background: #388e3c; }
+.timeline-item.info::before { background: #1976d2; }
+.timeline-date { font-size: 11px; color: #757575; margin-bottom: 4px; }
+.timeline-text { font-size: 13px; }
+
+/* Traceability */
+.trace-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.trace-icon { width: 56px; height: 56px; background: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.trace-info h4 { font-size: 16px; margin-bottom: 4px; }
+.trace-meta { display: flex; gap: 20px; font-size: 13px; color: #757575; }
+
+.defect-row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #e5e5e5; }
+.defect-id { width: 140px; display: flex; align-items: center; gap: 8px; }
+.defect-icon { width: 24px; height: 24px; background: #e3f2fd; color: #1565c0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+.defect-type { flex: 1; }
+.defect-alert { color: #d32f2f; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.defect-time { font-size: 13px; color: #757575; width: 150px; text-align: right; }
+
+/* Stakeholders */
+.stakeholder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stakeholder-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 14px; text-align: center; }
+.stakeholder-avatar { width: 44px; height: 44px; background: #e5e5e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 10px; }
+.stakeholder-name { font-weight: 600; font-size: 13px; }
+.stakeholder-role { font-size: 11px; color: #757575; margin-bottom: 8px; }
+
+/* Comms */
+.comm-item { display: flex; gap: 12px; padding: 14px; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; margin-bottom: 10px; }
+.comm-icon { width: 40px; height: 40px; background: #f5f5f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.comm-subject { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.comm-preview { font-size: 13px; color: #757575; }
+.comm-meta { font-size: 12px; color: #999; margin-top: 6px; }
+
+/* Grid layouts */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #555; }
+.form-input, .form-select, .form-textarea { font-family: inherit; font-size: 14px; padding: 10px 14px; border: 1px solid #ccc; border-radius: 6px; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #111; }
+.form-textarea { min-height: 100px; resize: vertical; }
+.form-section { margin-bottom: 28px; }
+.form-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #111; }
+.form-actions { display: flex; gap: 12px; justify-content: flex-end; padding-top: 20px; border-top: 1px solid #e5e5e5; }
+
+.file-upload { border: 2px dashed #ccc; border-radius: 8px; padding: 30px; text-align: center; cursor: pointer; }
+.file-upload:hover { border-color: #111; background: #fafafa; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h1>✓ PRODUCT INTEGRITY</h1>
+            <p>Issue Management</p>
+        </div>
+        
+        <nav class="nav-section">
+            <div class="nav-label">Main</div>
+            <button class="nav-btn active" onclick="showPanel('dashboard')">
+                <span class="icon">📊</span> Dashboard
+            </button>
+            <button class="nav-btn" onclick="showPanel('issues')">
+                <span class="icon">📋</span> All Issues <span class="badge">47</span>
+            </button>
+            <button class="nav-btn" onclick="showPanel('intake')">
+                <span class="icon">➕</span> New Issue
+            </button>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-label">Workflow</div>
+            <button class="nav-btn" onclick="showPanel('capa')">
+                <span class="icon">🔧</span> CAPA Tracking <span class="badge">12</span>
+            </button>
+            <button class="nav-btn" onclick="showPanel('traceability')">
+                <span class="icon">🔍</span> Traceability
+            </button>
+            <button class="nav-btn" onclick="showPanel('collaboration')">
+                <span class="icon">💬</span> Collaboration
+            </button>
+        </nav>
+
+        <nav class="nav-section">
+            <div class="nav-label">Analytics</div>
+            <button class="nav-btn" onclick="showPanel('analytics')">
+                <span class="icon">📈</span> Reports
+            </button>
+            <button class="nav-btn" onclick="showPanel('audit')">
+                <span class="icon">📜</span> Audit Trail
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <header class="header">
+            <h2 id="pageTitle">Issue Dashboard</h2>
+            <div class="header-actions">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search issues, PO#, Style#...">
+                </div>
+                <button class="btn btn-secondary">📧 Outlook</button>
+                <button class="btn btn-primary" onclick="showPanel('intake')">➕ New Issue</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Dashboard -->
+            <div class="panel active" id="panel-dashboard">
+                <div class="alert danger">
+                    <span>⚠️</span>
+                    <strong>3 Critical Issues</strong> require immediate attention
+                    <button class="btn btn-danger">View Critical</button>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="label">Open Issues</div>
+                        <div class="value">47</div>
+                        <div class="change up">↑ 12% vs last month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Critical</div>
+                        <div class="value" style="color:#d32f2f">3</div>
+                        <div class="change up">↑ 2 new this week</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Avg Resolution</div>
+                        <div class="value">18d</div>
+                        <div class="change down">↓ 5% improvement</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Active CAPAs</div>
+                        <div class="value" style="color:#1976d2">12</div>
+                        <div class="change">8 on track</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">COPQ YTD</div>
+                        <div class="value">$1.2M</div>
+                        <div class="change">FY26 Q1</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Issue Pipeline</h3>
+                        <div class="tabs">
+                            <button class="tab active">All</button>
+                            <button class="tab">Apparel</button>
+                            <button class="tab">Footwear</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="process-row">
+                            <div class="process-step">
+                                <div class="step-num s1">1</div>
+                                <div class="step-label">Validation</div>
+                                <div class="step-count">8</div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num s2">2</div>
+                                <div class="step-label">Action Plan</div>
+                                <div class="step-count">12</div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num s3">3</div>
+                                <div class="step-label">RCA</div>
+                                <div class="step-count">15</div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num s4">4</div>
+                                <div class="step-label">Comms</div>
+                                <div class="step-count">7</div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num s5">5</div>
+                                <div class="step-label">Monitoring</div>
+                                <div class="step-count">5</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Issues</h3>
+                        <div class="tabs">
+                            <button class="tab active">All</button>
+                            <button class="tab">Critical</button>
+                            <button class="tab">My Issues</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr><th>Issue ID</th><th>Issue Name</th><th>Category</th><th>Priority</th><th>Status</th><th>Owner</th><th>Days</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="issue-id">IM-2024-0891</span></td>
+                                <td><strong>NY Giants Hoodie - Uncentered Screen Print</strong></td>
+                                <td><span class="badge apparel">Apparel</span></td>
+                                <td><span class="badge critical">Critical</span></td>
+                                <td><span class="badge action-plan">Action Plan</span></td>
+                                <td><div class="owner"><div class="avatar">EH</div> Elena H.</div></td>
+                                <td style="color:#d32f2f;font-weight:600">14</td>
+                            </tr>
+                            <tr>
+                                <td><span class="issue-id">IM-2024-0890</span></td>
+                                <td><strong>Air Jordan 1 Mid - Collar Lining Defect</strong></td>
+                                <td><span class="badge footwear">Footwear</span></td>
+                                <td><span class="badge high">High</span></td>
+                                <td><span class="badge rca">RCA</span></td>
+                                <td><div class="owner"><div class="avatar">IL</div> Iris L.</div></td>
+                                <td>8</td>
+                            </tr>
+                            <tr>
+                                <td><span class="issue-id">IM-2024-0889</span></td>
+                                <td><strong>ACG Jacket - Zipper Malfunction</strong></td>
+                                <td><span class="badge apparel">Apparel</span></td>
+                                <td><span class="badge high">High</span></td>
+                                <td><span class="badge validation">Validation</span></td>
+                                <td><div class="owner"><div class="avatar">DR</div> Daniel R.</div></td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td><span class="issue-id">IM-2024-0888</span></td>
+                                <td><strong>Nike Dunk Low - Swoosh Alignment</strong></td>
+                                <td><span class="badge footwear">Footwear</span></td>
+                                <td><span class="badge medium">Medium</span></td>
+                                <td><span class="badge comms">Comms</span></td>
+                                <td><div class="owner"><div class="avatar">TB</div> Tyler B.</div></td>
+                                <td>11</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CAPA Panel -->
+            <div class="panel" id="panel-capa">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>CAPA Tracker</h3>
+                        <button class="btn btn-primary">+ New CAPA</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="capa-card">
+                            <div class="capa-header">
+                                <span class="capa-id">CAPA-2024-0034</span>
+                                <span class="badge high">High Priority</span>
+                            </div>
+                            <div class="capa-title">Implement enhanced stitching inspection at T1 factory VH</div>
+                            <div class="capa-meta">
+                                <span>📋 Issue: IM-2024-0891</span>
+                                <span>🏭 Factory: VH - Vietnam</span>
+                                <span>📅 Due: Dec 15, 2024</span>
+                            </div>
+                            <div class="capa-progress"><div class="capa-progress-bar" style="width:65%"></div></div>
+                            <div class="capa-footer">
+                                <span>65% Complete</span>
+                                <span style="color:#388e3c">On Track</span>
+                            </div>
+                        </div>
+                        <div class="capa-card">
+                            <div class="capa-header">
+                                <span class="capa-id">CAPA-2024-0033</span>
+                                <span class="badge critical">Critical</span>
+                            </div>
+                            <div class="capa-title">Update collar lining specification for Jordan 1</div>
+                            <div class="capa-meta">
+                                <span>📋 Issue: IM-2024-0890</span>
+                                <span>🏭 Factory: XB - China</span>
+                                <span>📅 Due: Dec 8, 2024</span>
+                            </div>
+                            <div class="capa-progress"><div class="capa-progress-bar" style="width:40%;background:#d32f2f"></div></div>
+                            <div class="capa-footer">
+                                <span>40% Complete</span>
+                                <span style="color:#d32f2f">At Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traceability Panel -->
+            <div class="panel" id="panel-traceability">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Product Defect Traceability</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="trace-header">
+                            <div class="trace-icon">👜</div>
+                            <div class="trace-info">
+                                <h4>New Handbag</h4>
+                                <div class="trace-meta">
+                                    <span><strong>Defect ID:</strong> 110025/D</span>
+                                    <span><strong>Treat Color:</strong> Outerwear</span>
+                                    <span><strong>Lot:</strong> S789-0644</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background:#f5f5f5;padding:14px;border-radius:8px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center">
+                            <div style="display:flex;align-items:center;gap:12px">
+                                <span style="font-size:20px">🏭</span>
+                                <div>
+                                    <strong>Sichuan Garments Co.</strong>
+                                    <div style="font-size:13px;color:#757575">Order W000371096 • Chengdu, China</div>
+                                </div>
+                            </div>
+                            <a href="#" style="color:#1976d2;font-weight:600">View Report</a>
+                        </div>
+
+                        <div style="margin-bottom:16px">
+                            <strong>Quality Checkpoint</strong> — Result: <span class="badge critical">Failed</span>
+                        </div>
+
+                        <h4 style="margin-bottom:12px">Defect History</h4>
+                        <div class="defect-row">
+                            <div class="defect-id"><div class="defect-icon">D</div> WD000008427</div>
+                            <div class="defect-type">Stitching Defect</div>
+                            <div class="defect-alert">⚠️ 4/18/2024 6:04 PM</div>
+                            <div class="defect-time">4/18/2024, 6:04 PM</div>
+                        </div>
+                        <div class="defect-row">
+                            <div class="defect-id"><div class="defect-icon">D</div> WD000008385</div>
+                            <div class="defect-type">Stitching Defect</div>
+                            <div class="defect-alert">⚠️ 3/09/2024 10:21 AM</div>
+                            <div class="defect-time">3/09/2024, 10:21 AM</div>
+                        </div>
+                        <div class="defect-row">
+                            <div class="defect-id"><div class="defect-icon">D</div> WD000007219</div>
+                            <div class="defect-type">Stitching Defect</div>
+                            <div class="defect-alert">⚠️ 2/22/2024 2:37 PM</div>
+                            <div class="defect-time">2/22/2024, 2:37 PM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collaboration Panel -->
+            <div class="panel" id="panel-collaboration">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3>📧 Outlook Integration</h3></div>
+                        <div class="card-body">
+                            <div class="comm-item">
+                                <div class="comm-icon">📤</div>
+                                <div>
+                                    <div class="comm-subject">RE: IM-2024-0891 - Action Plan Review</div>
+                                    <div class="comm-preview">Team, I've reviewed the proposed action plan...</div>
+                                    <div class="comm-meta">From: Sarah Chen (MPO) • 2 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="comm-item">
+                                <div class="comm-icon">📥</div>
+                                <div>
+                                    <div class="comm-subject">Factory Response: Collar Lining Issue</div>
+                                    <div class="comm-preview">Dear Nike Team, We have completed the RCA...</div>
+                                    <div class="comm-meta">From: VH Factory Partner • 5 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>💬 Internal Messages</h3></div>
+                        <div class="card-body">
+                            <div class="comm-item">
+                                <div class="avatar">EH</div>
+                                <div>
+                                    <div class="comm-subject">@MfgEng - Need input on CAPA</div>
+                                    <div class="comm-preview">Can you review the proposed checklist?</div>
+                                    <div class="comm-meta">Elena Holley • 30 min ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <div class="card-header"><h3>👥 Stakeholder Map</h3></div>
+                    <div class="card-body">
+                        <div class="stakeholder-grid">
+                            <div class="stakeholder-card">
+                                <div class="stakeholder-avatar">EH</div>
+                                <div class="stakeholder-name">Elena Holley</div>
+                                <div class="stakeholder-role">PI Engineer (Owner)</div>
+                                <span class="badge low">Engaged</span>
+                            </div>
+                            <div class="stakeholder-card">
+                                <div class="stakeholder-avatar">MSE</div>
+                                <div class="stakeholder-name">MSE Team</div>
+                                <div class="stakeholder-role">Manufacturing Systems</div>
+                                <span class="badge low">Engaged</span>
+                            </div>
+                            <div class="stakeholder-card">
+                                <div class="stakeholder-avatar">MPO</div>
+                                <div class="stakeholder-name">Marketplace Ops</div>
+                                <div class="stakeholder-role">Geo Communication</div>
+                                <span class="badge medium">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Trail -->
+            <div class="panel" id="panel-audit">
+                <div class="card">
+                    <div class="card-header"><h3>📜 Audit Trail</h3></div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item success">
+                                <div class="timeline-date">Dec 3, 2024 - 2:45 PM</div>
+                                <div class="timeline-text"><strong>CAPA-2024-0034</strong> updated to 65% complete</div>
+                            </div>
+                            <div class="timeline-item info">
+                                <div class="timeline-date">Dec 3, 2024 - 11:30 AM</div>
+                                <div class="timeline-text"><strong>IM-2024-0891</strong> status changed to Action Plan</div>
+                            </div>
+                            <div class="timeline-item danger">
+                                <div class="timeline-date">Dec 3, 2024 - 9:15 AM</div>
+                                <div class="timeline-text">Issue escalated to <strong>Critical Priority</strong></div>
+                            </div>
+                            <div class="timeline-item info">
+                                <div class="timeline-date">Dec 2, 2024 - 4:30 PM</div>
+                                <div class="timeline-text">Email sent to VH Factory Partner</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics -->
+            <div class="panel" id="panel-analytics">
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-header"><h3>Issues by Month</h3></div>
+                        <div class="card-body">
+                            <div style="height:200px;background:linear-gradient(135deg,#f5f5f5,#e5e5e5);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#757575">
+                                📊 Monthly Trend Chart
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Key Metrics</h3></div>
+                        <div class="card-body">
+                            <div style="background:#f5f5f5;padding:14px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between">
+                                <span>Issues Received (Q1)</span><strong>142</strong>
+                            </div>
+                            <div style="background:#f5f5f5;padding:14px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between">
+                                <span>Issues Closed (Q1)</span><strong>118</strong>
+                            </div>
+                            <div style="background:#f5f5f5;padding:14px;border-radius:8px;display:flex;justify-content:space-between">
+                                <span>Avg Days to Close</span><strong>18.5</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issues List -->
+            <div class="panel" id="panel-issues">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>All Issues</h3>
+                        <div class="tabs">
+                            <button class="tab active">Open (47)</button>
+                            <button class="tab">Closed (118)</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr><th>Issue ID</th><th>Issue Name</th><th>Category</th><th>Priority</th><th>Status</th><th>Factory</th><th>Owner</th><th>Days</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="issue-id">IM-2024-0891</span></td>
+                                <td><strong>NY Giants Hoodie - Uncentered Screen Print</strong></td>
+                                <td><span class="badge apparel">Apparel</span></td>
+                                <td><span class="badge critical">Critical</span></td>
+                                <td><span class="badge action-plan">Action Plan</span></td>
+                                <td>VH</td>
+                                <td><div class="owner"><div class="avatar">EH</div> Elena H.</div></td>
+                                <td style="color:#d32f2f;font-weight:600">14</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Intake Form -->
+            <div class="panel" id="panel-intake">
+                <div class="card">
+                    <div class="card-header"><h3>New Issue Intake</h3></div>
+                    <div class="card-body">
+                        <div class="form-section">
+                            <div class="form-section-title">Product Information</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Category *</label>
+                                    <select class="form-select"><option>Select category</option><option>Apparel</option><option>Footwear</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Style # *</label>
+                                    <input type="text" class="form-input" placeholder="e.g., CQ8815">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Colorway # *</label>
+                                    <input type="text" class="form-input" placeholder="e.g., 001">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">PO # *</label>
+                                    <input type="text" class="form-input" placeholder="Purchase order">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">T1 Factory *</label>
+                                    <select class="form-select"><option>Select factory</option><option>VH - Vietnam</option><option>XB - China</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Season *</label>
+                                    <select class="form-select"><option>Select season</option><option>HO 2025</option><option>SP 2026</option></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">Issue Details</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Issue Type *</label>
+                                    <select class="form-select"><option>Select type</option><option>Cosmetic</option><option>Functional</option><option>Material</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Location Found *</label>
+                                    <select class="form-select"><option>Select location</option><option>Factory</option><option>DC</option><option>Retail</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Priority *</label>
+                                    <select class="form-select"><option>Select priority</option><option>🔴 Critical</option><option>🟠 High</option><option>🟡 Medium</option><option>🟢 Low</option></select>
+                                </div>
+                                <div class="form-group full">
+                                    <label class="form-label">Issue Name *</label>
+                                    <input type="text" class="form-input" placeholder="PACK/TEAM + PRODUCT TYPE + ISSUE">
+                                </div>
+                                <div class="form-group full">
+                                    <label class="form-label">Description *</label>
+                                    <textarea class="form-textarea" placeholder="Describe the issue..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">Attachments</div>
+                            <div class="file-upload">
+                                <div style="font-size:24px;margin-bottom:8px">📎</div>
+                                <div style="font-weight:600">Drop files here or click to browse</div>
+                                <div style="font-size:12px;color:#757575">Up to 30 MB per file</div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-secondary" onclick="showPanel('dashboard')">Cancel</button>
+                            <button class="btn btn-primary">Submit Issue</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function showPanel(id) {
+            // Hide all panels
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            // Show selected
+            document.getElementById('panel-' + id).classList.add('active');
+            // Update nav
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.closest('.nav-btn')?.classList.add('active');
+            // Update title
+            const titles = {
+                dashboard: 'Issue Dashboard',
+                issues: 'All Issues',
+                intake: 'New Issue Intake',
+                capa: 'CAPA Tracking',
+                traceability: 'Product Traceability',
+                collaboration: 'Collaboration Hub',
+                analytics: 'Analytics & Reports',
+                audit: 'Audit Trail'
+            };
+            document.getElementById('pageTitle').textContent = titles[id] || 'Dashboard';
+        }
+    </script>
+</body>
+</html>
